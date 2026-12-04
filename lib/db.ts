@@ -2,6 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
 import { COACHES, TEMPLATES, PLANS } from "./seed";
+import { hashPassword } from "./auth-hash";
 
 const g = globalThis as unknown as { __fitoraDb?: DatabaseSync };
 
@@ -39,9 +40,20 @@ export function db(): DatabaseSync {
     user_id INTEGER PRIMARY KEY REFERENCES users(id), input TEXT, plan TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')));
   CREATE TABLE IF NOT EXISTS leads(
     id INTEGER PRIMARY KEY, name TEXT, contact TEXT, goal TEXT, source TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+  CREATE TABLE IF NOT EXISTS session_links(template_id INTEGER, date TEXT, url TEXT NOT NULL, set_by INTEGER, PRIMARY KEY(template_id,date));
+  CREATE TABLE IF NOT EXISTS invites(token_hash TEXT PRIMARY KEY, user_id INTEGER REFERENCES users(id), expires_at INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0);
+  CREATE TABLE IF NOT EXISTS audit_log(id INTEGER PRIMARY KEY, actor_id INTEGER, actor_name TEXT, action TEXT, detail TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')));
   CREATE INDEX IF NOT EXISTS idx_bookings_tpl ON bookings(template_id, date);
   `);
+  const addCol = (t: string, c: string, def: string) => { const cols = d.prepare(`PRAGMA table_info(${t})`).all() as { name: string }[]; if (!cols.some((x) => x.name === c)) d.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${def}`); };
+  addCol("users", "disabled", "INTEGER NOT NULL DEFAULT 0");
+  addCol("coaches", "user_id", "INTEGER");
+  addCol("coaches", "active", "INTEGER NOT NULL DEFAULT 1");
+  addCol("templates", "active", "INTEGER NOT NULL DEFAULT 1");
+  addCol("bookings", "attended", "INTEGER NOT NULL DEFAULT 0");
+  addCol("leads", "status", "TEXT NOT NULL DEFAULT 'new'");
   seed(d);
+  bootstrapAdmin(d);
   g.__fitoraDb = d;
   return d;
 }
@@ -57,4 +69,13 @@ function seed(d: DatabaseSync) {
   const ip = d.prepare("INSERT INTO plans(id,name,tagline,price,period,days,features,highlight,sort) VALUES(?,?,?,?,?,?,?,?,?)");
   for (const p of PLANS) ip.run(p.id, p.name, p.tagline, p.price, p.period, p.days, JSON.stringify(p.features), p.highlight ? 1 : 0, p.sort);
   d.exec("COMMIT");
+}
+
+/** Admin is created from env (ADMIN_EMAIL + ADMIN_PASSWORD), never from public signup, so nobody can claim it by registering first. */
+function bootstrapAdmin(d: DatabaseSync) {
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase(), pw = process.env.ADMIN_PASSWORD;
+  if (!email || !pw || pw.length < 10) return;
+  const u = d.prepare("SELECT id,role FROM users WHERE email=?").get(email) as { id: number; role: string } | undefined;
+  if (!u) d.prepare("INSERT INTO users(email,name,pass,role) VALUES(?,?,?,'admin')").run(email, "Admin", hashPassword(pw));
+  else if (u.role !== "admin") d.prepare("UPDATE users SET role='admin' WHERE id=?").run(u.id);
 }

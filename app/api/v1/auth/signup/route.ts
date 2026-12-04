@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   if (!emailOk(email)) return fail("Enter a valid email.");
   if (pw.length < 8 || pw.length > 128) return fail("Password must be 8+ characters.");
   if (db().prepare("SELECT 1 FROM users WHERE email=?").get(email)) return fail("An account with this email already exists. Sign in instead.", 409);
-  const role = process.env.ADMIN_EMAIL && process.env.ADMIN_EMAIL.toLowerCase() === email ? "admin" : "member";
+  const role = "member";
   const r = db().prepare("INSERT INTO users(email,name,pass,role) VALUES(?,?,?,?)").run(email, name, hashPassword(pw), role);
   const id = Number(r.lastInsertRowid);
   await setSessionCookie(id);

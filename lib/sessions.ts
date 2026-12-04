@@ -8,7 +8,7 @@ export type Tpl = {
 export type Session = Tpl & { sid: string; date: string; startsAt: number; endsAt: number; status: "upcoming" | "live" | "ended"; booked: number; spotsLeft: number; mine: boolean };
 
 export function templates(): Tpl[] {
-  return db().prepare("SELECT t.id,t.slug,t.title,t.style,t.coach_id,t.time,t.duration,t.level,t.goal,t.capacity,t.days,t.blurb,t.calories, NULL join_url, c.name coach_name FROM templates t JOIN coaches c ON c.id=t.coach_id ORDER BY t.time").all() as unknown as Tpl[];
+  return db().prepare("SELECT t.id,t.slug,t.title,t.style,t.coach_id,t.time,t.duration,t.level,t.goal,t.capacity,t.days,t.blurb,t.calories, NULL join_url, c.name coach_name FROM templates t JOIN coaches c ON c.id=t.coach_id WHERE t.active=1 AND c.active=1 ORDER BY t.time").all() as unknown as Tpl[];
 }
 
 // Deterministic "community" base count so classes feel alive, plus real bookings on top.
@@ -48,3 +48,8 @@ export function nextSessions(n = 3, userId?: number) {
   return sessionsFor(today, 2, userId).filter((s) => s.status !== "ended").slice(0, n);
 }
 export { istNow };
+
+export function sessionLink(templateId: number, date: string): string | null {
+  const r = db().prepare("SELECT url FROM session_links WHERE template_id=? AND date=?").get(templateId, date) as { url: string } | undefined;
+  return r?.url ?? null;
+}

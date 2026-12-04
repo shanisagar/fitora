@@ -8,7 +8,7 @@ export default function Footer() {
           <div className="foot">
             <div><Link href="/" className="logo"><i />FITORA</Link><p className="mute" style={{ marginTop: "1rem", maxWidth: 320 }}>Live fitness classes you can do from your living room. Zumba, HIIT, Yoga, Dance and more, every day, 7 AM to 8 PM.</p></div>
             <div><h4>Train</h4><ul><li><Link href="/classes">Live timetable</Link></li><li><Link href="/coaches">Coaches</Link></li><li><Link href="/plan">Plan builder</Link></li><li><Link href="/pricing">Pricing</Link></li></ul></div>
-            <div><h4>Account</h4><ul><li><Link href="/auth">Sign in</Link></li><li><Link href="/dashboard">Dashboard</Link></li><li><Link href="/admin">Admin</Link></li></ul></div>
+            <div><h4>Account</h4><ul><li><Link href="/auth">Sign in</Link></li><li><Link href="/dashboard">Dashboard</Link></li><li><Link href="/auth?next=/coach">Coach &amp; staff login</Link></li></ul></div>
             <div><h4>Company</h4><ul><li><Link href="/privacy">Privacy</Link></li><li><Link href="/terms">Terms</Link></li><li><a href="mailto:hello@fitora.fit">hello@fitora.fit</a></li></ul></div>
           </div>
           <div className="giant" aria-hidden>FITORA</div>

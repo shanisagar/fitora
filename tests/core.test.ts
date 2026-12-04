@@ -31,3 +31,17 @@ test("IST time helpers", () => {
   assert.equal(weekday("2026-12-04"), 5);
   assert.equal(startMs("2026-12-04", "07:00"), Date.UTC(2026, 11, 4, 1, 30));
 });
+
+import { parseClass, safeStreamUrl } from "../lib/classes.ts";
+const cls = { title: "Test Flow", style: "Yoga", coach_id: 1, time: "23:30", duration: 30, level: "Beginner", goal: "calm", capacity: 50, days: "6120", blurb: "", calories: 100 };
+test("parseClass accepts valid times incl. 00:00 and 23:59, normalises days", () => {
+  for (const t of ["00:00", "07:05", "23:59"]) assert.equal(typeof parseClass({ ...cls, time: t }), "object", t);
+  assert.equal((parseClass(cls) as { days: string }).days, "0126");
+});
+test("parseClass rejects bad input", () => {
+  for (const bad of [{ time: "24:00" }, { time: "7:00" }, { time: "ab:cd" }, { days: "" }, { duration: 5 }, { capacity: 0 }, { style: "Boxing" }, { title: "x" }]) assert.equal(typeof parseClass({ ...cls, ...bad }), "string", JSON.stringify(bad));
+});
+test("safeStreamUrl only allows https", () => {
+  assert.ok(safeStreamUrl("https://meet.google.com/abc-defg-hij"));
+  for (const u of ["http://x.com", "javascript:alert(1)", "ftp://x.com/a", "https://localhost", "nonsense"]) assert.equal(safeStreamUrl(u), null, u);
+});

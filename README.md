@@ -18,10 +18,17 @@ The database (`data/fitora.db`) is created and seeded automatically on first req
 | Var | Purpose |
 |---|---|
 | `SESSION_SECRET` | **Required in production.** Signs session tokens. |
-| `ADMIN_EMAIL` | Account created with this email becomes admin (`/admin`). |
+| `ADMIN_EMAIL` + `ADMIN_PASSWORD` | Admin account created on startup (password 10+ chars). Admins can **not** be created by public signup. |
 | `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | Set both to switch from test payments to live Razorpay. |
 | `NEXT_PUBLIC_WHATSAPP` | Number for the floating WhatsApp button. |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL for sitemap / metadata. |
+
+## Roles: member, coach, admin
+- **Admin** (`/admin`): create coaches, add/edit/pause classes, search members, grant plans, disable accounts, send password-reset links, edit plan prices, track leads, read the audit log.
+- **Coach** (`/coach`): sees only their own classes for the next 7 days, pastes the Zoom/Meet/YouTube link per class date, and marks attendance. Coaches see attendee names only, never emails.
+- **Coach login flow:** admin creates the coach and gets a one-time set-password link (valid 72h, stored hashed, single use) to send by WhatsApp/email. The same mechanism handles password resets for anyone.
+- Stream links are only shown to members who booked that class, inside the live room 5 minutes before start.
+- Every privileged API route checks the role on the server. Admins cannot disable or demote themselves.
 
 ## Payments
 `lib/payments.ts` defines a `PaymentProvider` interface. Without Razorpay keys the built-in **test provider** runs a simulated
@@ -41,11 +48,13 @@ endpoints with `Authorization: Bearer <token>` (the token is returned by `/auth/
 | `GET /plans`, `POST /checkout`, `POST /checkout/confirm` | membership purchase |
 | `GET/POST /planner` | workout + diet plan |
 | `GET/POST /logs` | weight / water / steps / workouts |
-| `POST /leads`, `GET /admin/stats` | call-back requests, admin KPIs |
+| `POST /leads` | call-back requests |
+| `GET /coach/schedule`, `PUT /coach/links`, `GET /coach/attendees`, `POST /coach/attendance` | coach role |
+| `/admin/*` (stats, coaches, classes, members, plans, leads, audit) | admin role |
+| `GET/POST /auth/invite` | activate account / set password from a one-time link |
 
 ## Before real launch (known gaps)
-- **Live streaming is not built in.** The live room shows countdown and class info; paste a Zoom/Meet/YouTube Live link into
-  `templates.join_url` (a small admin UI for this is the obvious next step). Class **recordings / on-demand library** are not built either, though the plans mention them. Adjust copy or build them.
+- **Live streaming is link-based.** Coaches paste a Zoom/Meet/YouTube Live link; there is no built-in video. Class **recordings / on-demand library** are not built, though the plans mention them. Adjust copy or build them.
 - Rate limiting is in-memory (per instance): move to Redis if you run multiple instances.
 - SQLite is fine for a single server; move to Postgres for horizontal scale.
 - Add email/SMS (booking reminders, password reset) and email verification.

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
 
 const LINKS = [["/classes", "Live Classes"], ["/coaches", "Coaches"], ["/plan", "My Plan"], ["/pricing", "Pricing"]];
-export default function Nav({ user }: { user: { name: string } | null }) {
+export default function Nav({ user }: { user: { name: string; role: string } | null }) {
   const path = usePathname(), router = useRouter();
   const [scrolled, setS] = useState(false), [open, setOpen] = useState(false);
   useEffect(() => { const f = () => setS(scrollY > 20); f(); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, []);
@@ -15,9 +15,9 @@ export default function Nav({ user }: { user: { name: string } | null }) {
     <header className={"nav" + (scrolled || open ? " scrolled" : "")}>
       <div className="wrap">
         <Link href="/" className="logo" aria-label="Fitora home"><i />FITORA</Link>
-        <nav className="links" aria-label="Main">{LINKS.map(([h, l]) => <Link key={h} href={h} className={path === h ? "act" : ""}>{l}</Link>)}</nav>
+        <nav className="links" aria-label="Main">{LINKS.map(([h, l]) => <Link key={h} href={h} className={path === h ? "act" : ""}>{l}</Link>)}{user?.role === "coach" && <Link href="/coach" className={path === "/coach" ? "act" : ""}>Coach Panel</Link>}{user?.role === "admin" && <><Link href="/admin" className={path === "/admin" ? "act" : ""}>Admin</Link><Link href="/coach" className={path === "/coach" ? "act" : ""}>Schedule</Link></>}</nav>
         <div className="row hide-m" style={{ gap: ".7rem" }}>
-          {user ? <><Link href="/dashboard" className="btn ghost sm">Hi, {user.name.split(" ")[0]}</Link><button className="btn ghost sm" onClick={out}>Sign out</button></>
+          {user ? <><Link href={user.role === "admin" ? "/admin" : user.role === "coach" ? "/coach" : "/dashboard"} className="btn ghost sm">Hi, {user.name.split(" ")[0]}</Link><button className="btn ghost sm" onClick={out}>Sign out</button></>
             : <><Link href="/auth" className="btn ghost sm">Sign in</Link><Link href="/pricing" className="btn sm">Start for ₹19</Link></>}
         </div>
         <button className="burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -26,7 +26,7 @@ export default function Nav({ user }: { user: { name: string } | null }) {
       </div>
       {open && <div className="mobile-menu">
         {LINKS.map(([h, l]) => <Link key={h} href={h} className="big">{l}</Link>)}
-        {user ? <><Link href="/dashboard" className="big lime">Dashboard</Link><button className="btn ghost" onClick={out}>Sign out</button></> : <><Link href="/auth" className="btn ghost">Sign in</Link><Link href="/pricing" className="btn">Start for ₹19</Link></>}
+        {user ? <><Link href={user.role === "admin" ? "/admin" : user.role === "coach" ? "/coach" : "/dashboard"} className="big lime">{user.role === "member" ? "Dashboard" : "Panel"}</Link><button className="btn ghost" onClick={out}>Sign out</button></> : <><Link href="/auth" className="btn ghost">Sign in</Link><Link href="/pricing" className="btn">Start for ₹19</Link></>}
       </div>}
     </header>
   );

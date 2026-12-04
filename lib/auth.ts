@@ -31,16 +31,7 @@ export function readToken(tok?: string | null): number | null {
   try { const { uid, exp } = JSON.parse(Buffer.from(p, "base64url").toString()); return exp > Date.now() ? uid : null; } catch { return null; }
 }
 
-export function hashPassword(pw: string) {
-  const salt = crypto.randomBytes(16);
-  const h = crypto.scryptSync(pw, salt, 64);
-  return `${salt.toString("hex")}:${h.toString("hex")}`;
-}
-export function verifyPassword(pw: string, stored: string) {
-  const [s, h] = stored.split(":");
-  const test = crypto.scryptSync(pw, Buffer.from(s, "hex"), 64);
-  return crypto.timingSafeEqual(test, Buffer.from(h, "hex"));
-}
+export { hashPassword, verifyPassword } from "./auth-hash";
 
 export type User = { id: number; email: string; name: string; role: string };
 
@@ -51,7 +42,7 @@ export async function getUser(): Promise<User | null> {
   const c = (await cookies()).get(COOKIE)?.value;
   const uid = readToken(bearer || c);
   if (!uid) return null;
-  return (db().prepare("SELECT id,email,name,role FROM users WHERE id=?").get(uid) as User | undefined) ?? null;
+  return (db().prepare("SELECT id,email,name,role FROM users WHERE id=? AND disabled=0").get(uid) as User | undefined) ?? null;
 }
 
 export async function setSessionCookie(uid: number) {

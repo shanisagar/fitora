@@ -25,7 +25,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
-        <Nav user={user ? { name: user.name } : null} />
+        <Nav user={user ? { name: user.name, role: user.role } : null} />
         <main>{children}</main>
         <Footer />
         <Toaster />

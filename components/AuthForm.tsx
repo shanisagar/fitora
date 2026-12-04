@@ -12,10 +12,11 @@ export default function AuthForm() {
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setErr(""); setBusy(true);
     const f = Object.fromEntries(new FormData(e.currentTarget));
-    const r = await api(mode === "signup" ? "/auth/signup" : "/auth/login", { body: f });
+    const r = await api<{ user: { role: string } }>(mode === "signup" ? "/auth/signup" : "/auth/login", { body: f });
     setBusy(false);
     if (!r.ok) { setErr(r.data.error ?? "Something went wrong."); return; }
-    router.push(mode === "signup" && next === "/dashboard" ? "/pricing" : next); router.refresh();
+    const home = r.data.user.role === "admin" ? "/admin" : r.data.user.role === "coach" ? "/coach" : mode === "signup" ? "/pricing" : "/dashboard";
+    router.push(next !== "/dashboard" ? next : home); router.refresh();
   }
   return (
     <form onSubmit={submit} className="card stack" style={{ padding: "2rem" }} noValidate>
