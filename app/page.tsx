@@ -129,7 +129,7 @@ export default async function Home() {
       </section>
 
       <section style={{ paddingTop: 0 }}>
-        <div className="wrap"><div className="card" style={{ padding: "clamp(1.5rem,5vw,4rem)", background: "linear-gradient(135deg,#1b2208,var(--card))", borderColor: "rgba(212,255,58,.3)" }}>
+        <div className="wrap"><div className="card cta-band" style={{ padding: "clamp(1.5rem,5vw,4rem)", background: "linear-gradient(135deg,#1b2208,var(--card))", borderColor: "rgba(212,255,58,.3)" }}>
           <h2>Not sure where to start?</h2><p className="lead" style={{ margin: "1rem 0 2rem" }}>Tell us your goal and a coach will call you back with a free recommendation.</p>
           <LeadForm />
         </div></div>
