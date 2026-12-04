@@ -17,7 +17,7 @@ function client(): Client {
   if (!g.__fitoraClient) {
     let url = process.env.TURSO_DATABASE_URL;
     if (!url) { fs.mkdirSync(path.join(process.cwd(), "data"), { recursive: true }); url = "file:data/fitora.db"; } // local dev default
-    g.__fitoraClient = createClient({ url, authToken: process.env.TURSO_AUTH_TOKEN || undefined });
+    g.__fitoraClient = createClient({ url, authToken: process.env.TURSO_AUTH_TOKEN || process.env.TURSO_DATABASE_TURSO_AUTH_TOKEN || undefined });
   }
   return g.__fitoraClient;
 }
