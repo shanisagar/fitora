@@ -42,7 +42,7 @@ export async function getUser(): Promise<User | null> {
   const c = (await cookies()).get(COOKIE)?.value;
   const uid = readToken(bearer || c);
   if (!uid) return null;
-  return (db().prepare("SELECT id,email,name,role FROM users WHERE id=? AND disabled=0").get(uid) as User | undefined) ?? null;
+  return (await db().prepare("SELECT id,email,name,role FROM users WHERE id=? AND disabled=0").get(uid) as User | undefined) ?? null;
 }
 
 export async function setSessionCookie(uid: number) {
@@ -53,10 +53,12 @@ export async function setSessionCookie(uid: number) {
 }
 export async function clearSessionCookie() { (await cookies()).delete(COOKIE); }
 
-// naive in-memory rate limiter (swap for Redis when scaling horizontally)
-const hits = new Map<string, { n: number; t: number }>();
-export function rateLimit(key: string, max = 10, windowMs = 60000) {
-  const now = Date.now(); const e = hits.get(key);
-  if (!e || now - e.t > windowMs) { hits.set(key, { n: 1, t: now }); return true; }
-  e.n++; return e.n <= max;
+/** Fixed-window rate limiter stored in the database, so it works across serverless instances. Returns false when over the limit. */
+export async function rateLimit(key: string, max = 10, windowMs = 60000): Promise<boolean> {
+  const now = Date.now();
+  const r = await db().prepare(
+    "INSERT INTO rate_limits(k,n,t) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN ? - t > ? THEN 1 ELSE n + 1 END, t = CASE WHEN ? - t > ? THEN ? ELSE t END RETURNING n"
+  ).get(key, now, now, windowMs, now, windowMs, now);
+  if (Math.random() < 0.02) await db().prepare("DELETE FROM rate_limits WHERE t < ?").run(now - 3600000);
+  return Number(r?.n ?? 1) <= max;
 }

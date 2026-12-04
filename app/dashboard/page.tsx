@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
 export default async function Dashboard() {
   const u = await getUser(); if (!u) redirect("/auth?next=/dashboard");
-  const m = activeMembership(u.id);
+  const m = await activeMembership(u.id);
   return (
     <div className="wrap"><div className="page-head"><span className="eyebrow">Dashboard</span><h1 style={{ fontSize: "clamp(3rem,8vw,6rem)", margin: "1rem 0" }}>Hey, <span className="lime">{u.name.split(" ")[0]}</span></h1></div>
       <div className="dash" style={{ paddingBottom: 100 }}>

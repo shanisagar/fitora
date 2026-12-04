@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 export default {
   poweredByHeader: false,
+  serverExternalPackages: ["@libsql/client", "libsql"],
   headers: async () => [{
     source: "/:path*",
     headers: [

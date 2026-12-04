@@ -7,8 +7,8 @@ export type Tpl = {
 };
 export type Session = Tpl & { sid: string; date: string; startsAt: number; endsAt: number; status: "upcoming" | "live" | "ended"; booked: number; spotsLeft: number; mine: boolean };
 
-export function templates(): Tpl[] {
-  return db().prepare("SELECT t.id,t.slug,t.title,t.style,t.coach_id,t.time,t.duration,t.level,t.goal,t.capacity,t.days,t.blurb,t.calories, NULL join_url, c.name coach_name FROM templates t JOIN coaches c ON c.id=t.coach_id WHERE t.active=1 AND c.active=1 ORDER BY t.time").all() as unknown as Tpl[];
+export async function templates(): Promise<Tpl[]> {
+  return await db().prepare("SELECT t.id,t.slug,t.title,t.style,t.coach_id,t.time,t.duration,t.level,t.goal,t.capacity,t.days,t.blurb,t.calories, NULL join_url, c.name coach_name FROM templates t JOIN coaches c ON c.id=t.coach_id WHERE t.active=1 AND c.active=1 ORDER BY t.time").all() as unknown as Tpl[];
 }
 
 // Deterministic "community" base count so classes feel alive, plus real bookings on top.
@@ -18,13 +18,13 @@ function baseBooked(tplId: number, date: string, cap: number) {
   return Math.floor(((h >>> 0) % 1000) / 1000 * cap * 0.72);
 }
 
-export function sessionsFor(from: string, days: number, userId?: number, now = Date.now()): Session[] {
-  const tpls = templates();
-  const counts = db().prepare("SELECT template_id t, date d, COUNT(*) c FROM bookings WHERE date>=? AND date<=? GROUP BY template_id, date")
+export async function sessionsFor(from: string, days: number, userId?: number, now = Date.now()): Promise<Session[]> {
+  const tpls = await templates();
+  const counts = await db().prepare("SELECT template_id t, date d, COUNT(*) c FROM bookings WHERE date>=? AND date<=? GROUP BY template_id, date")
     .all(from, addDays(from, days - 1)) as unknown as { t: number; d: string; c: number }[];
   const cmap = new Map(counts.map((x) => [`${x.t}|${x.d}`, x.c]));
   const mine = new Set<string>();
-  if (userId) for (const b of db().prepare("SELECT template_id t, date d FROM bookings WHERE user_id=? AND date>=?").all(userId, from) as unknown as { t: number; d: string }[]) mine.add(`${b.t}|${b.d}`);
+  if (userId) for (const b of await db().prepare("SELECT template_id t, date d FROM bookings WHERE user_id=? AND date>=?").all(userId, from) as unknown as { t: number; d: string }[]) mine.add(`${b.t}|${b.d}`);
   const out: Session[] = [];
   for (let i = 0; i < days; i++) {
     const date = addDays(from, i);
@@ -43,13 +43,13 @@ export function parseSid(sid: string) {
   return m ? { id: Number(m[1]), date: m[2] } : null;
 }
 
-export function nextSessions(n = 3, userId?: number) {
+export async function nextSessions(n = 3, userId?: number) {
   const today = istDateStr();
-  return sessionsFor(today, 2, userId).filter((s) => s.status !== "ended").slice(0, n);
+  return (await sessionsFor(today, 2, userId)).filter((s) => s.status !== "ended").slice(0, n);
 }
 export { istNow };
 
-export function sessionLink(templateId: number, date: string): string | null {
-  const r = db().prepare("SELECT url FROM session_links WHERE template_id=? AND date=?").get(templateId, date) as { url: string } | undefined;
+export async function sessionLink(templateId: number, date: string): Promise<string | null> {
+  const r = await db().prepare("SELECT url FROM session_links WHERE template_id=? AND date=?").get(templateId, date) as { url: string } | undefined;
   return r?.url ?? null;
 }

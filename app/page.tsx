@@ -25,9 +25,10 @@ const FAQ = [
 
 export default async function Home() {
   const user = await getUser();
-  const nxt = nextSessions(3);
-  const coaches = db().prepare("SELECT * FROM coaches ORDER BY id LIMIT 6").all() as unknown as { id: number; slug: string; name: string; title: string; specialty: string; hue: number; rating: number }[];
-  const m = user ? activeMembership(user.id) : null;
+  const nxt = await nextSessions(3);
+  const tplCount = (await templates()).length;
+  const coaches = await db().prepare("SELECT * FROM coaches ORDER BY id LIMIT 6").all() as unknown as { id: number; slug: string; name: string; title: string; specialty: string; hue: number; rating: number }[];
+  const m = user ? await activeMembership(user.id) : null;
   return (
     <>
       <section className="hero">
@@ -54,7 +55,7 @@ export default async function Home() {
       <section>
         <div className="wrap">
           <Reveal><div className="stats">
-            <div className="stat"><Counter to={templates().length} /><span>live batches every day</span></div>
+            <div className="stat"><Counter to={tplCount} /><span>live batches every day</span></div>
             <div className="stat"><Counter to={6} /><span>certified expert coaches</span></div>
             <div className="stat"><Counter to={13} suffix="h" /><span>of live fitness, daily</span></div>
             <div className="stat"><b>₹19</b><span>to try everything</span></div>
@@ -114,7 +115,7 @@ export default async function Home() {
       <section id="pricing" style={{ background: "var(--ink2)" }}>
         <div className="wrap">
           <Reveal className="center"><span className="eyebrow">Pricing</span><h2 style={{ margin: "1rem 0 3rem" }}>Less than <span className="lime">a samosa a day</span></h2></Reveal>
-          <PricingCards plans={listPlans()} signedIn={!!user} current={m?.plan_id} />
+          <PricingCards plans={await listPlans()} signedIn={!!user} current={m?.plan_id} />
         </div>
       </section>
 

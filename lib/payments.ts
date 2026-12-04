@@ -44,10 +44,10 @@ export function provider(): PaymentProvider {
   return id && sec ? razorpay(id, sec) : testProvider;
 }
 
-export function grantMembership(userId: number, planId: string, orderId: string) {
-  const plan = db().prepare('SELECT days FROM plans WHERE id=?').get(planId) as { days: number };
-  const cur = db().prepare("SELECT MAX(ends_at) e FROM memberships WHERE user_id=? AND ends_at>datetime('now')").get(userId) as { e: string | null };
-  const start = cur.e ?? (db().prepare("SELECT datetime('now') n").get() as { n: string }).n; // extends an active membership
-  db().prepare("INSERT INTO memberships(user_id,plan_id,order_id,starts_at,ends_at) VALUES(?,?,?,?,datetime(?, '+' || ? || ' days'))")
+export async function grantMembership(userId: number, planId: string, orderId: string) {
+  const plan = await db().prepare('SELECT days FROM plans WHERE id=?').get(planId) as { days: number };
+  const cur = await db().prepare("SELECT MAX(ends_at) e FROM memberships WHERE user_id=? AND ends_at>datetime('now')").get(userId) as { e: string | null };
+  const start = cur.e ?? (await db().prepare("SELECT datetime('now') n").get() as { n: string }).n; // extends an active membership
+  await db().prepare("INSERT INTO memberships(user_id,plan_id,order_id,starts_at,ends_at) VALUES(?,?,?,?,datetime(?, '+' || ? || ' days'))")
     .run(userId, planId, orderId, start, start, plan.days);
 }
