@@ -25,7 +25,7 @@ export default function PricingCards({ plans, signedIn, current }: { plans: P[];
     if (!window.Razorpay) await new Promise<void>((res, rej) => { const s = document.createElement("script"); s.src = "https://checkout.razorpay.com/v1/checkout.js"; s.onload = () => res(); s.onerror = () => rej(); document.body.appendChild(s); }).catch(() => toast("Could not load payment window."));
     if (!window.Razorpay) return;
     new window.Razorpay({
-      key: o.keyId, amount: o.amountPaise, currency: "INR", name: "Fitora", description: `${o.plan.name} plan`, order_id: o.providerOrderId,
+      key: o.keyId, amount: o.amountPaise, currency: "INR", name: "Corelab", description: `${o.plan.name} plan`, order_id: o.providerOrderId,
       prefill: { name: o.user.name, email: o.user.email }, theme: { color: "#d4ff3a" },
       handler: (resp: { razorpay_payment_id: string; razorpay_signature: string }) => confirm(o.orderId, resp.razorpay_payment_id, resp.razorpay_signature),
     }).open();

@@ -63,7 +63,7 @@ export default function ProfileEditor({ coachId, onSaved }: { coachId?: number; 
       </div>
       <div className="field"><label htmlFor="pb">Bio <span className="mute">(shown on the Coaches page, 20-500 characters)</span></label><textarea id="pb" name="bio" className="input" rows={4} maxLength={500} defaultValue={p.bio} required /></div>
       {err && <div className="err" role="alert">{err}</div>}
-      <div className="row"><button className="btn" disabled={busy}>{busy ? "Saving…" : "Save profile"}</button><span className="mute" style={{ fontSize: ".85rem" }}>Rating is set by Fitora and can't be edited.</span></div>
+      <div className="row"><button className="btn" disabled={busy}>{busy ? "Saving…" : "Save profile"}</button><span className="mute" style={{ fontSize: ".85rem" }}>Rating is set by Corelab and can't be edited.</span></div>
     </form>
   );
 }

@@ -1,4 +1,4 @@
-# Fitora
+# Corelab
 
 Live fitness classes platform (Zumba, HIIT, Yoga, Dance, Strength, Mindfulness) with a daily IST timetable, class booking,
 memberships + checkout, a personalised workout / Indian diet plan builder, and a progress dashboard.

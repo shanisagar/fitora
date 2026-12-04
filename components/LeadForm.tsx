@@ -11,7 +11,7 @@ export default function LeadForm({ source = "home" }: { source?: string }) {
     const r = await api("/leads", { body: { ...f, source } });
     if (r.ok) setState("done"); else { setState("idle"); setErr(r.data.error ?? "Could not submit."); }
   }
-  if (state === "done") return <div className="okmsg" role="status">Thanks! A Fitora coach will reach out within a day. Meanwhile, grab your ₹19 month 👇</div>;
+  if (state === "done") return <div className="okmsg" role="status">Thanks! A Corelab coach will reach out within a day. Meanwhile, grab your ₹19 month 👇</div>;
   return (
     <form onSubmit={submit} className="stack" noValidate>
       <div className="form2">

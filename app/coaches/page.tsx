@@ -3,7 +3,7 @@ import { publicCoaches } from "@/lib/coaches";
 import CoachAvatar from "@/components/CoachAvatar";
 import Reveal from "@/components/Reveal";
 import { templates } from "@/lib/sessions";
-export const metadata: Metadata = { title: "Coaches", description: "Meet Fitora's certified coaches for HIIT, Yoga, Zumba, Dance, Strength and Mindfulness." };
+export const metadata: Metadata = { title: "Coaches", description: "Meet Corelab's certified coaches for HIIT, Yoga, Zumba, Dance, Strength and Mindfulness." };
 export default async function Coaches() {
   const cs = await publicCoaches();
   const tpl = await templates();

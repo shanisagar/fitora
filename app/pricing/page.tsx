@@ -3,7 +3,7 @@ import PricingCards from "@/components/PricingCards";
 import Reveal from "@/components/Reveal";
 import { getUser } from "@/lib/auth";
 import { activeMembership, listPlans } from "@/lib/membership";
-export const metadata: Metadata = { title: "Pricing", description: "Start Fitora for ₹19. Unlimited live classes, workout and diet plans from ₹299/month." };
+export const metadata: Metadata = { title: "Pricing", description: "Start Corelab for ₹19. Unlimited live classes, workout and diet plans from ₹299/month." };
 export const dynamic = "force-dynamic";
 export default async function Pricing() {
   const u = await getUser(); const m = u ? await activeMembership(u.id) : null;

@@ -1,7 +1,7 @@
 {
   "name": "fitora",
   "version": "1.0.0",
-  "description": "Fitora: live fitness classes platform",
+  "description": "Corelab: live fitness classes platform",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

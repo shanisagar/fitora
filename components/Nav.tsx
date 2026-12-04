@@ -15,7 +15,7 @@ export default function Nav({ user }: { user: { name: string; role: string } | n
   return (
     <header className={"nav" + (scrolled || open ? " scrolled" : "")}>
       <div className="wrap">
-        <Link href="/" className="logo" aria-label="Fitora home"><i />FITORA</Link>
+        <Link href="/" className="logo" aria-label="Corelab home"><i />CORELAB</Link>
         <nav className="links" aria-label="Main">{LINKS.map(([h, l]) => <Link key={h} href={h} className={path === h ? "act" : ""}>{l}</Link>)}{user?.role === "coach" && <Link href="/coach" className={path === "/coach" ? "act" : ""}>Coach Panel</Link>}{user?.role === "admin" && <><Link href="/admin" className={path === "/admin" ? "act" : ""}>Admin</Link><Link href="/coach" className={path === "/coach" ? "act" : ""}>Schedule</Link></>}</nav>
         <div className="row hide-m" style={{ gap: ".7rem" }}>
           <ThemeToggle />

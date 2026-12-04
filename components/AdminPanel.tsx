@@ -15,7 +15,7 @@ function InviteBox({ path, onClose }: { path: string; onClose: () => void }) {
       <b>One-time link (valid 72 hours). Send it to them, it won't be shown again:</b>
       <input className="input" readOnly value={url} onFocus={(e) => e.currentTarget.select()} aria-label="Invite link" />
       <div className="row"><button className="btn sm" onClick={() => { navigator.clipboard?.writeText(url); toast("Link copied"); }}>Copy link</button>
-        <a className="btn ghost sm" target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent("Activate your Fitora account: " + url)}`}>Share on WhatsApp</a>
+        <a className="btn ghost sm" target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent("Activate your Corelab account: " + url)}`}>Share on WhatsApp</a>
         <button className="chip" onClick={onClose}>Done</button></div>
     </div>
   );

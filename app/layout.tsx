@@ -12,10 +12,10 @@ const site = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
-  title: { default: "Fitora | Live Fitness Classes, Every Day", template: "%s | Fitora" },
+  title: { default: "Corelab | Live Fitness Classes, Every Day", template: "%s | Corelab" },
   description: "Live Zumba, HIIT, Yoga and Dance classes from home. Expert coaches, daily batches 7 AM to 8 PM, personalised workout and Indian diet plans. First month ₹19.",
   keywords: ["live fitness classes", "online zumba India", "home workout", "yoga online", "HIIT", "Indian diet plan"],
-  openGraph: { title: "Fitora: Move like it's live", description: "Daily live classes with expert coaches. First month ₹19.", type: "website", siteName: "Fitora" },
+  openGraph: { title: "Corelab: Move like it's live", description: "Daily live classes with expert coaches. First month ₹19.", type: "website", siteName: "Corelab" },
   manifest: "/manifest.webmanifest",
 };
 export const viewport: Viewport = { themeColor: "#08080c", width: "device-width", initialScale: 1 };
