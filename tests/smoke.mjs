@@ -99,6 +99,34 @@ is("attendance marked", (await coach("POST", "/coach/attendance", { sid, userId:
 is("admin pauses class", (await admin("PATCH", "/admin/classes/" + cl.data.id, { active: false })).status, 200);
 ok("paused class hidden", !(await anon("GET", "/sessions?days=2")).data.sessions.some((s) => s.sid === sid));
 
+
+console.log("coach profile + photo");
+const jpeg = (n) => "data:image/jpeg;base64," + Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(n, 7), Buffer.from([0xff, 0xd9])]).toString("base64");
+const prof = { title: "Pilates Lead " + run, specialty: "Pilates & Core", bio: "Ten years teaching mat pilates to beginners and athletes alike.", certs: "STOTT, ACE", years: 10 };
+is("coach reads own profile", (await coach("GET", "/coach/profile")).status, 200);
+is("coach cannot read another coach's profile", (await coach("GET", "/coach/profile?coachId=1")).status, 403);
+is("coach cannot edit another coach", (await coach("PUT", "/coach/profile", { ...prof, coachId: 1 })).status, 403);
+is("member blocked from profile API", (await member("GET", "/coach/profile")).status, 403);
+is("short bio rejected", (await coach("PUT", "/coach/profile", { ...prof, bio: "too short" })).status, 400);
+is("bad years rejected", (await coach("PUT", "/coach/profile", { ...prof, years: -3 })).status, 400);
+is("coach saves profile", (await coach("PUT", "/coach/profile", prof)).status, 200);
+ok("profile text is on the public Coaches page", (await (await fetch(BASE + "/coaches")).text()).includes("Pilates Lead " + run));
+is("PNG photo rejected", (await coach("PUT", "/coach/profile", { ...prof, photo: "data:image/png;base64,iVBORw0KGgo=" })).status, 400);
+is("non-image bytes labelled JPEG rejected", (await coach("PUT", "/coach/profile", { ...prof, photo: "data:image/jpeg;base64," + Buffer.alloc(500, 1).toString("base64") })).status, 400);
+is("oversized photo rejected", (await coach("PUT", "/coach/profile", { ...prof, photo: jpeg(160000) })).status, 400);
+is("script-ish photo rejected", (await coach("PUT", "/coach/profile", { ...prof, photo: "data:image/jpeg;base64,<script>alert(1)</script>" })).status, 400);
+is("valid photo saved", (await coach("PUT", "/coach/profile", { ...prof, photo: jpeg(5000) })).status, 200);
+const ph = await fetch(BASE + "/api/v1/coaches/" + cc.id + "/photo?v=1");
+is("photo is public", ph.status, 200); is("photo served as image/jpeg", ph.headers.get("content-type"), "image/jpeg");
+ok("versioned photo URL is cached long-term", (ph.headers.get("cache-control") || "").includes("immutable"));
+const bytes = new Uint8Array(await ph.arrayBuffer()); ok("photo bytes round-trip", bytes[0] === 0xff && bytes[1] === 0xd8 && bytes.length === 5006);
+ok("Coaches page shows the photo", (await (await fetch(BASE + "/coaches")).text()).includes("/api/v1/coaches/" + cc.id + "/photo?v="));
+is("admin needs to choose a coach", (await admin("PUT", "/coach/profile", prof)).status, 400);
+is("admin edits a coach profile", (await admin("PUT", "/coach/profile", { ...prof, coachId: cc.id, bio: "Edited by admin: ten years teaching mat pilates." })).status, 200);
+is("admin removes the photo", (await admin("PUT", "/coach/profile", { ...prof, coachId: cc.id, photo: null })).status, 200);
+is("removed photo returns 404", (await fetch(BASE + "/api/v1/coaches/" + cc.id + "/photo")).status, 404);
+await coach("PUT", "/coach/profile", { ...prof, photo: jpeg(3000) });
+
 console.log("admin safety");
 const adminId = (await admin("GET", "/admin/members?q=" + encodeURIComponent(ADMIN.email))).data.members[0].id;
 is("admin cannot disable self", (await admin("POST", "/admin/members/" + adminId, { action: "disable" })).status, 403);
@@ -114,6 +142,8 @@ is("disabled member session dead", (await member("GET", "/auth/me")).data.user, 
 is("disabled member cannot log in", (await anon("POST", "/auth/login", { email: memEmail, password: "NewPassw0rd1" })).status, 403);
 is("deactivated coach loses access", (await admin("PATCH", "/admin/coaches/" + cc.id, { active: false })).status, 200);
 is("deactivated coach session dead", (await coach("GET", "/coach/schedule")).status, 401);
+ok("deactivated coach hidden from public page", !(await (await fetch(BASE + "/coaches")).text()).includes("Pilates Lead " + run));
+is("deactivated coach photo hidden", (await fetch(BASE + "/api/v1/coaches/" + cc.id + "/photo")).status, 404);
 const log = (await admin("GET", "/admin/audit")).data.log.map((x) => x.action);
 ok("audit log recorded actions", ["coach.create", "class.create", "member.grant", "plan.update", "member.disable"].every((a) => log.includes(a)));
 

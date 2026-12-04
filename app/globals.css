@@ -112,6 +112,8 @@ html{overflow-x:clip}
 /* coach */
 .coach{overflow:hidden;padding:0}
 .coach .pic{height:230px;position:relative;display:grid;place-items:center;overflow:hidden}
+.coach .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.coach:hover .pic img{transform:scale(1.06)}
 .coach .pic b{font-family:var(--display);font-size:9rem;font-weight:400;opacity:.9;line-height:1;mix-blend-mode:overlay;color:#fff;transition:transform .5s}
 .coach:hover .pic b{transform:scale(1.12) rotate(-3deg)}
 .coach .body{padding:1.4rem}

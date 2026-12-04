@@ -8,7 +8,7 @@ import crypto from "node:crypto";
 
 export async function GET() {
   const u = await requireRole("admin"); if (isResp(u)) return u;
-  return ok({ coaches: await db().prepare("SELECT c.id,c.name,c.title,c.specialty,c.bio,c.years,c.active,c.user_id,u.email,u.disabled FROM coaches c LEFT JOIN users u ON u.id=c.user_id ORDER BY c.id").all() });
+  return ok({ coaches: await db().prepare("SELECT c.id,c.name,c.title,c.specialty,c.bio,c.years,c.certs,c.active,c.user_id,u.email,u.disabled,CASE WHEN c.photo IS NULL THEN 0 ELSE 1 END has_photo,c.photo_v FROM coaches c LEFT JOIN users u ON u.id=c.user_id ORDER BY c.id").all() });
 }
 export async function POST(req: Request) {
   const a = await requireRole("admin"); if (isResp(a)) return a;

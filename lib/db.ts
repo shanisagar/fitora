@@ -10,7 +10,7 @@ import { hashPassword } from "./auth-hash";
  *  - Local dev / tests:    defaults to file:data/fitora.db (a plain SQLite file, no account needed).
  * The first query lazily creates / migrates the schema and seeds starter data (once, guarded by meta.schema_version).
  */
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 const g = globalThis as unknown as { __fitoraClient?: Client; __fitoraReady?: Promise<void> };
 
 function client(): Client {
@@ -81,7 +81,7 @@ const SCHEMA = `
   CREATE INDEX IF NOT EXISTS idx_bookings_tpl ON bookings(template_id, date);
 `;
 const COLS: [string, string, string][] = [
-  ["users", "disabled", "INTEGER NOT NULL DEFAULT 0"], ["coaches", "user_id", "INTEGER"], ["coaches", "active", "INTEGER NOT NULL DEFAULT 1"],
+  ["users", "disabled", "INTEGER NOT NULL DEFAULT 0"], ["coaches", "user_id", "INTEGER"], ["coaches", "active", "INTEGER NOT NULL DEFAULT 1"], ["coaches", "photo", "TEXT"], ["coaches", "photo_v", "INTEGER NOT NULL DEFAULT 0"],
   ["templates", "active", "INTEGER NOT NULL DEFAULT 1"], ["bookings", "attended", "INTEGER NOT NULL DEFAULT 0"], ["leads", "status", "TEXT NOT NULL DEFAULT 'new'"],
 ];
 

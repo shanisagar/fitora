@@ -14,7 +14,7 @@ npm run build && SESSION_SECRET=<long-random-string> npm start
 ```
 Locally the database (`data/fitora.db`) is created and seeded automatically on first request. No account needed.
 
-`npm run smoke` runs a 64-check end-to-end API test against a running server (roles, permissions, booking rules, payments, invites). Start the server on a fresh database with `ADMIN_EMAIL`/`ADMIN_PASSWORD` set and pass the same values to the script.
+`npm run smoke` runs an 88-check end-to-end API test against a running server (roles, permissions, booking rules, payments, invites). Start the server on a fresh database with `ADMIN_EMAIL`/`ADMIN_PASSWORD` set and pass the same values to the script.
 
 ## Environment (see `.env.example`)
 | Var | Purpose |
@@ -37,7 +37,8 @@ Locally the database (`data/fitora.db`) is created and seeded automatically on f
 
 ## Roles: member, coach, admin
 - **Admin** (`/admin`): create coaches, add/edit/pause classes, search members, grant plans, disable accounts, send password-reset links, edit plan prices, track leads, read the audit log.
-- **Coach** (`/coach`): sees only their own classes for the next 7 days, pastes the Zoom/Meet/YouTube link per class date, and marks attendance. Coaches see attendee names only, never emails.
+- **Coach** (`/coach`): sees only their own classes for the next 7 days, pastes the Zoom/Meet/YouTube link per class date, and marks attendance. Coaches see attendee names only, never emails. A **My profile & photo** tab lets them edit title, specialty, bio, certifications, years and their photo; changes go live immediately.
+- **Coach photos:** the browser crops to a square, scales to 480px and re-encodes as JPEG (about 10-50 KB). The server only accepts JPEGs under 150 KB, stores them in the database (no file storage needed on Vercel) and serves them from `/api/v1/coaches/[id]/photo` with long-lived caching. Admins can edit or remove any coach's profile and photo from Admin > Coaches > Edit profile. Rating cannot be edited by coaches.
 - **Coach login flow:** admin creates the coach and gets a one-time set-password link (valid 72h, stored hashed, single use) to send by WhatsApp/email. The same mechanism handles password resets for anyone.
 - Stream links are only shown to members who booked that class, inside the live room 5 minutes before start.
 - Every privileged API route checks the role on the server. Admins cannot disable or demote themselves.

@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { api, fmtDay, fmtTime, toast } from "@/lib/client";
+import ProfileEditor from "./ProfileEditor";
 
 type S = { sid: string; title: string; style: string; startsAt: number; endsAt: number; coach_name: string; status: "upcoming" | "live" | "ended"; registered: number; link: string };
 type A = { id: number; name: string; attended: number };
@@ -37,7 +38,7 @@ function Card({ s, admin }: { s: S; admin: boolean }) {
   );
 }
 
-export default function CoachPanel({ admin }: { admin: boolean }) {
+function Schedule({ admin }: { admin: boolean }) {
   const [list, setList] = useState<S[] | null>(null), [err, setErr] = useState("");
   const load = useCallback(async () => { const r = await api<{ sessions: S[] }>("/coach/schedule"); r.ok ? setList(r.data.sessions) : setErr(r.data.error ?? "Could not load."); }, []);
   useEffect(() => { load(); }, [load]);
@@ -46,4 +47,18 @@ export default function CoachPanel({ admin }: { admin: boolean }) {
   if (!list.length) return <div className="card center mute">No classes assigned to you in the next 7 days.</div>;
   const days = [...new Set(list.map((s) => fmtDay(s.startsAt)))];
   return <div className="stack" style={{ gap: "2rem" }}>{days.map((d) => <section key={d} style={{ padding: 0 }}><h3 className="lime" style={{ marginBottom: "1rem" }}>{d}</h3><div className="grid g2">{list.filter((s) => fmtDay(s.startsAt) === d).map((s) => <Card key={s.sid} s={s} admin={admin} />)}</div></section>)}</div>;
+}
+
+export default function CoachPanel({ admin }: { admin: boolean }) {
+  const [tab, setTab] = useState<"classes" | "profile">("classes");
+  if (admin) return <Schedule admin />; // admins edit coach profiles from the Admin > Coaches tab
+  return (
+    <div className="stack" style={{ gap: "1.5rem" }}>
+      <div className="tabs" role="tablist">
+        <button role="tab" aria-selected={tab === "classes"} className={"chip" + (tab === "classes" ? " on" : "")} onClick={() => setTab("classes")}>My classes</button>
+        <button role="tab" aria-selected={tab === "profile"} className={"chip" + (tab === "profile" ? " on" : "")} onClick={() => setTab("profile")}>My profile &amp; photo</button>
+      </div>
+      {tab === "classes" ? <Schedule admin={false} /> : <div className="card" style={{ padding: "2rem" }}><ProfileEditor /></div>}
+    </div>
+  );
 }

@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { api, toast } from "@/lib/client";
+import ProfileEditor from "./ProfileEditor";
 import { LEVELS, STYLES, GOAL_IDS } from "@/lib/classes";
 
 type Row = Record<string, any>;
@@ -43,7 +44,7 @@ function Overview() {
 
 function Coaches() {
   const { rows, err, load } = useList("/admin/coaches", "coaches");
-  const [invite, setInvite] = useState(""), [busy, setBusy] = useState(false), [msg, setMsg] = useState("");
+  const [invite, setInvite] = useState(""), [busy, setBusy] = useState(false), [msg, setMsg] = useState(""), [editing, setEditing] = useState<Row | null>(null);
   async function create(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setBusy(true); setMsg(""); const form = e.currentTarget;
     const r = await api<{ invite: { path: string } }>("/admin/coaches", { body: Object.fromEntries(new FormData(form)) }); setBusy(false);
@@ -63,8 +64,11 @@ function Coaches() {
       {msg && <div className="err" role="alert">{msg}</div>}<button className="btn" disabled={busy}>{busy ? "Creating…" : "Create coach & get invite link"}</button></form>
     <div className="card" style={{ overflowX: "auto" }}><table><thead><tr><th>Coach</th><th>Login</th><th>Status</th><th></th></tr></thead><tbody>
       {rows.map((c) => <tr key={c.id}><td><b>{c.name}</b><div className="mute" style={{ fontSize: ".8rem" }}>{c.title}</div></td><td>{c.email ?? <span className="mute">no login (sample coach)</span>}</td><td>{c.active ? "Active" : "Inactive"}</td>
-        <td className="row" style={{ gap: ".4rem" }}>{c.user_id && <button className="chip" onClick={() => patch(c.id, { action: "invite" })}>New invite link</button>}
-          <button className="chip" onClick={() => patch(c.id, { active: !c.active })}>{c.active ? "Deactivate" : "Activate"}</button></td></tr>)}</tbody></table></div></div>);
+        <td className="row" style={{ gap: ".4rem" }}><button className="chip" onClick={() => setEditing(c)}>Edit profile{c.has_photo ? "" : " · no photo"}</button>{c.user_id && <button className="chip" onClick={() => patch(c.id, { action: "invite" })}>New invite link</button>}
+          <button className="chip" onClick={() => patch(c.id, { active: !c.active })}>{c.active ? "Deactivate" : "Activate"}</button></td></tr>)}</tbody></table></div>
+    {editing && <div className="overlay" role="dialog" aria-modal="true" onClick={(e) => e.target === e.currentTarget && setEditing(null)}><div className="modal" style={{ width: "min(640px,100%)" }}>
+      <div className="row between" style={{ marginBottom: "1rem" }}><h3>{editing.name}</h3><button className="chip" onClick={() => setEditing(null)}>Close</button></div>
+      <ProfileEditor coachId={editing.id} onSaved={load} /></div></div>}</div>);
 }
 
 function ClassForm({ init, coaches, onDone }: { init?: Row; coaches: Row[]; onDone: () => void }) {

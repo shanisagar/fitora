@@ -11,6 +11,8 @@ import { nextSessions, templates } from "@/lib/sessions";
 import { db } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { activeMembership, listPlans } from "@/lib/membership";
+import { publicCoaches } from "@/lib/coaches";
+import CoachAvatar from "@/components/CoachAvatar";
 
 export const dynamic = "force-dynamic";
 const WORDS = ["ZUMBA", "HIIT", "YOGA", "BOLLYWOOD DANCE", "STRENGTH", "BREATHWORK", "LIVE EVERY DAY"];
@@ -27,7 +29,7 @@ export default async function Home() {
   const user = await getUser();
   const nxt = await nextSessions(3);
   const tplCount = (await templates()).length;
-  const coaches = await db().prepare("SELECT * FROM coaches ORDER BY id LIMIT 6").all() as unknown as { id: number; slug: string; name: string; title: string; specialty: string; hue: number; rating: number }[];
+  const coaches = await publicCoaches(6);
   const m = user ? await activeMembership(user.id) : null;
   return (
     <>
@@ -105,7 +107,7 @@ export default async function Home() {
           <div className="grid g3">
             {coaches.slice(0, 3).map((c, i) => (
               <Reveal key={c.id} delay={i * 0.1}><Link href="/coaches" className="card coach" style={{ display: "block" }}>
-                <div className="pic" style={{ background: `linear-gradient(135deg,hsl(${c.hue} 80% 50%),hsl(${(c.hue + 60) % 360} 70% 22%))` }}><b>{c.name[0]}</b></div>
+                <CoachAvatar id={c.id} name={c.name} hue={c.hue} hasPhoto={c.has_photo} v={c.photo_v} />
                 <div className="body"><h3>{c.name}</h3><p className="mute">{c.specialty}</p></div></Link></Reveal>
             ))}
           </div>
